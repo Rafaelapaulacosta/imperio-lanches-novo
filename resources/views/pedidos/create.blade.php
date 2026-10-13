@@ -3,7 +3,7 @@
 @section('title', 'Novo Pedido')
 
 @section('breadcrumb')
-    Pedidos / Novo Pedido
+Pedidos / Novo Pedido
 @endsection
 
 @section('content')
@@ -18,7 +18,7 @@
     </div>
 
     <a href="{{ route('pedidos.index') }}"
-       class="btn btn-light">
+        class="btn btn-light">
         <i class="bi bi-arrow-left me-1"></i>
         Voltar
     </a>
@@ -95,115 +95,82 @@
 
         <div class="card-body">
 
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <h3 class="h6 fw-semibold mb-3">Lanches</h3>
+                    <div class="list-group list-group-flush">
+                        @forelse ($lanches as $lanche)
+                        <label class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0">
+                            <span class="form-check d-flex align-items-center gap-2 mb-0 flex-grow-1">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input mt-0 produto-checkbox"
+                                    id="produto-lanche-{{ $lanche->id }}"
+                                    value="lanche-{{ $lanche->id }}"
+                                    data-nome="{{ $lanche->nome }}"
+                                    data-preco="{{ $lanche->preco }}">
+                                <span>{{ $lanche->nome }}</span>
+                            </span>
+                            <span class="text-nowrap">R$ {{ number_format($lanche->preco, 2, ',', '.') }}</span>
+                        </label>
+                        @empty
+                        <p class="text-muted small mb-0">Nenhum lanche cadastrado.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h6 fw-semibold mb-3">Bebidas</h3>
+                    <div class="list-group list-group-flush">
+                        @forelse ($refrigerantes as $refrigerante)
+                        <label class="list-group-item d-flex align-items-center justify-content-between gap-3 px-0">
+                            <span class="form-check d-flex align-items-center gap-2 mb-0 flex-grow-1">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input mt-0 produto-checkbox"
+                                    id="produto-refrigerante-{{ $refrigerante->id }}"
+                                    value="refrigerante-{{ $refrigerante->id }}"
+                                    data-nome="{{ $refrigerante->nome }}"
+                                    data-preco="{{ $refrigerante->preco }}">
+                                <span>{{ $refrigerante->nome }}</span>
+                            </span>
+                            <span class="text-nowrap">R$ {{ number_format($refrigerante->preco, 2, ',', '.') }}</span>
+                        </label>
+                        @empty
+                        <p class="text-muted small mb-0">Nenhuma bebida cadastrada.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="h6 fw-semibold mb-3">Itens selecionados</h3>
             <div class="table-responsive">
-
                 <table class="table align-middle">
-
                     <thead>
                         <tr>
-                            <th>Lanche</th>
-                            <th width="130">Quantidade</th>
-                            <th width="150">Preço</th>
-                            <th width="150">Subtotal</th>
-                            <th width="80">Ação</th>
+                            <th>Produto</th>
+                            <th style="min-width: 120px;">Quantidade</th>
+                            <th class="text-nowrap">Preço unitário</th>
+                            <th class="text-nowrap">Subtotal</th>
                         </tr>
                     </thead>
-
                     <tbody id="itensPedido">
-
-                        <tr class="linha-item">
-
-                            <td>
-                                <select
-                                    name="itens[0][item]"
-                                    class="form-select item-select"
-                                    required>
-
-                                    <option value="">Selecione um item</option>
-
-                                    <optgroup label="Lanches">
-
-                                        @foreach ($lanches as $lanche)
-
-                                            <option
-                                                value="lanche-{{ $lanche->id }}"
-                                                data-id="{{ $lanche->id }}"
-                                                data-tipo="lanche"
-                                                data-preco="{{ $lanche->preco }}">
-
-                                                {{ $lanche->nome }}
-
-                                            </option>
-
-                                        @endforeach
-
-                                    </optgroup>
-
-                                    <optgroup label="Refrigerantes">
-
-                                        @foreach ($refrigerantes as $refrigerante)
-
-                                            <option
-                                                value="refrigerante-{{ $refrigerante->id }}"
-                                                data-id="{{ $refrigerante->id }}"
-                                                data-tipo="refrigerante"
-                                                data-preco="{{ $refrigerante->preco }}">
-
-                                                {{ $refrigerante->nome }}
-
-                                            </option>
-
-                                        @endforeach
-
-                                    </optgroup>
-                                
-                                </select>
+                        <tr id="itensVazios">
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Selecione os produtos para adicioná-los ao pedido.
                             </td>
-
-                            <td>
-                                <input
-                                    type="number"
-                                    name="itens[0][quantidade]"
-                                    class="form-control quantidade"
-                                    value="1"
-                                    min="1"
-                                    required>
-                            </td>
-
-                            <td>
-                                <input
-                                    type="text"
-                                    class="form-control preco"
-                                    value="0,00"
-                                    readonly>
-                            </td>
-
-                            <td>
-                                <input
-                                    type="text"
-                                    class="form-control subtotal"
-                                    value="0,00"
-                                    readonly>
-                            </td>
-
-                            <td>
-                                <button
-                                    type="button"
-                                    class="btn btn-success btn-adicionar"
-                                    title="Adicionar item">
-
-                                    <i class="bi bi-plus-lg"></i>
-
-                                </button>
-                            </td>
-
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
+
+            <div id="erroItens" class="text-danger small mb-3" role="alert" hidden>
+                Selecione pelo menos um produto para salvar o pedido.
+            </div>
+
+            @error('itens')
+            <div class="text-danger small mb-3">{{ $message }}</div>
+            @enderror
 
             <div class="d-flex justify-content-end">
 
@@ -220,12 +187,12 @@
     <div class="d-flex justify-content-end gap-2">
 
         <a href="{{ route('pedidos.index') }}"
-           class="btn btn-light">
+            class="btn btn-light">
             Cancelar
         </a>
 
         <button type="submit"
-                class="btn btn-primary">
+            class="btn btn-primary">
             Salvar Pedido
         </button>
 
@@ -234,68 +201,30 @@
 </form>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
 
-document.addEventListener('DOMContentLoaded', function () {
-
-    const tabelaItens = document.getElementById('itensPedido');
-    const valorTotal = document.getElementById('valorTotal');
-
-
-    // Formata valores para moeda brasileira
-    function formatarMoeda(valor) {
-
-        return Number(valor).toLocaleString('pt-BR', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-
-    }
+        const tabelaItens = document.getElementById('itensPedido');
+        const valorTotal = document.getElementById('valorTotal');
 
 
-    // Atualiza preço e subtotal de uma linha
-    function atualizarLinha(linha) {
+        // Formata valores para moeda brasileira
+        function formatarMoeda(valor) {
 
-        const selectItem = linha.querySelector('.item-select');
-        const campoQuantidade = linha.querySelector('.quantidade');
-        const campoPreco = linha.querySelector('.preco');
-        const campoSubtotal = linha.querySelector('.subtotal');
+            return Number(valor).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
 
-        const opcaoSelecionada =
-            selectItem.options[selectItem.selectedIndex];
-
-        const preco = Number(
-            opcaoSelecionada?.dataset.preco || 0
-        );
-
-        const quantidade = Number(
-            campoQuantidade.value || 0
-        );
-
-        const subtotal = preco * quantidade;
-
-        campoPreco.value = formatarMoeda(preco);
-
-        campoSubtotal.value = formatarMoeda(subtotal);
-
-        atualizarTotal();
-    }
+        }
 
 
-    // Calcula o valor total do pedido
-    function atualizarTotal() {
+        // Atualiza preço e subtotal de uma linha
+        function atualizarLinha(linha) {
 
-        let total = 0;
-
-        const linhas =
-            tabelaItens.querySelectorAll('.linha-item');
-
-        linhas.forEach(function (linha) {
-
-            const selectItem =
-                linha.querySelector('.item-select');
-
-            const campoQuantidade =
-                linha.querySelector('.quantidade');
+            const selectItem = linha.querySelector('.item-select');
+            const campoQuantidade = linha.querySelector('.quantidade');
+            const campoPreco = linha.querySelector('.preco');
+            const campoSubtotal = linha.querySelector('.subtotal');
 
             const opcaoSelecionada =
                 selectItem.options[selectItem.selectedIndex];
@@ -308,197 +237,233 @@ document.addEventListener('DOMContentLoaded', function () {
                 campoQuantidade.value || 0
             );
 
-            total += preco * quantidade;
+            const subtotal = preco * quantidade;
 
-        });
+            campoPreco.value = formatarMoeda(preco);
 
-        valorTotal.textContent =
-            formatarMoeda(total);
-    }
+            campoSubtotal.value = formatarMoeda(subtotal);
 
-
-    // Reorganiza os nomes dos inputs
-    function reindexarLinhas() {
-
-        const linhas =
-            tabelaItens.querySelectorAll('.linha-item');
-
-        linhas.forEach(function (linha, indice) {
-
-            const selectItem =
-                linha.querySelector('.item-select');
-
-            const quantidade =
-                linha.querySelector('.quantidade');
-
-            selectItem.name =
-                `itens[${indice}][item]`;
-
-            quantidade.name =
-                `itens[${indice}][quantidade]`;
-
-        });
-
-    }
-
-
-    // Cria uma nova linha de item
-    function criarNovaLinha(linhaAtual) {
-
-        const selectAtual =
-            linhaAtual.querySelector('.item-select');
-
-        if (!selectAtual.value) {
-
-            alert('Selecione um item antes de adicionar outro.');
-
-            return;
+            atualizarTotal();
         }
 
 
-        const novaLinha =
-            linhaAtual.cloneNode(true);
+        // Calcula o valor total do pedido
+        function atualizarTotal() {
 
+            let total = 0;
 
-        const novoSelect =
-            novaLinha.querySelector('.item-select');
+            const linhas =
+                tabelaItens.querySelectorAll('.linha-item');
 
-        const novaQuantidade =
-            novaLinha.querySelector('.quantidade');
+            linhas.forEach(function(linha) {
 
-        const novoPreco =
-            novaLinha.querySelector('.preco');
+                const selectItem =
+                    linha.querySelector('.item-select');
 
-        const novoSubtotal =
-            novaLinha.querySelector('.subtotal');
+                const campoQuantidade =
+                    linha.querySelector('.quantidade');
 
-        const novoBotao =
-            novaLinha.querySelector('button');
+                const opcaoSelecionada =
+                    selectItem.options[selectItem.selectedIndex];
 
+                const preco = Number(
+                    opcaoSelecionada?.dataset.preco || 0
+                );
 
-        // Limpa a nova linha
+                const quantidade = Number(
+                    campoQuantidade.value || 0
+                );
 
-        novoSelect.value = '';
+                total += preco * quantidade;
 
-        novaQuantidade.value = 1;
+            });
 
-        novoPreco.value = '0,00';
-
-        novoSubtotal.value = '0,00';
-
-
-        // Botão da nova linha continua sendo +
-
-        novoBotao.className =
-            'btn btn-success btn-adicionar';
-
-        novoBotao.title =
-            'Adicionar item';
-
-        novoBotao.innerHTML =
-            '<i class="bi bi-plus-lg"></i>';
-
-
-        // Botão da linha anterior vira excluir
-
-        const botaoAtual =
-            linhaAtual.querySelector('button');
-
-        botaoAtual.className =
-            'btn btn-danger btn-remover';
-
-        botaoAtual.title =
-            'Remover item';
-
-        botaoAtual.innerHTML =
-            '<i class="bi bi-trash"></i>';
-
-
-        // Adiciona nova linha na tabela
-
-        tabelaItens.appendChild(novaLinha);
-
-        reindexarLinhas();
-
-    }
-
-
-    // Quando mudar produto ou quantidade
-
-    tabelaItens.addEventListener('change', function (event) {
-
-        if (
-            event.target.classList.contains('item-select') ||
-            event.target.classList.contains('quantidade')
-        ) {
-
-            const linha =
-                event.target.closest('.linha-item');
-
-            atualizarLinha(linha);
-
+            valorTotal.textContent =
+                formatarMoeda(total);
         }
 
-    });
 
+        // Reorganiza os nomes dos inputs
+        function reindexarLinhas() {
 
-    // Quando digitar a quantidade
+            const linhas =
+                tabelaItens.querySelectorAll('.linha-item');
 
-    tabelaItens.addEventListener('input', function (event) {
+            linhas.forEach(function(linha, indice) {
 
-        if (event.target.classList.contains('quantidade')) {
+                const selectItem =
+                    linha.querySelector('.item-select');
 
-            const linha =
-                event.target.closest('.linha-item');
+                const quantidade =
+                    linha.querySelector('.quantidade');
 
-            atualizarLinha(linha);
+                selectItem.name =
+                    `itens[${indice}][item]`;
 
-        }
+                quantidade.name =
+                    `itens[${indice}][quantidade]`;
 
-    });
-
-
-    // Botões adicionar e remover
-
-    tabelaItens.addEventListener('click', function (event) {
-
-        const botaoAdicionar =
-            event.target.closest('.btn-adicionar');
-
-
-        if (botaoAdicionar) {
-
-            const linha =
-                botaoAdicionar.closest('.linha-item');
-
-            criarNovaLinha(linha);
-
-            return;
+            });
 
         }
 
 
-        const botaoRemover =
-            event.target.closest('.btn-remover');
+        // Cria uma nova linha de item
+        function criarNovaLinha(linhaAtual) {
+
+            const selectAtual =
+                linhaAtual.querySelector('.item-select');
+
+            if (!selectAtual.value) {
+
+                alert('Selecione um item antes de adicionar outro.');
+
+                return;
+            }
 
 
-        if (botaoRemover) {
+            const novaLinha =
+                linhaAtual.cloneNode(true);
 
-            const linha =
-                botaoRemover.closest('.linha-item');
 
-            linha.remove();
+            const novoSelect =
+                novaLinha.querySelector('.item-select');
+
+            const novaQuantidade =
+                novaLinha.querySelector('.quantidade');
+
+            const novoPreco =
+                novaLinha.querySelector('.preco');
+
+            const novoSubtotal =
+                novaLinha.querySelector('.subtotal');
+
+            const novoBotao =
+                novaLinha.querySelector('button');
+
+
+            // Limpa a nova linha
+
+            novoSelect.value = '';
+
+            novaQuantidade.value = 1;
+
+            novoPreco.value = '0,00';
+
+            novoSubtotal.value = '0,00';
+
+
+            // Botão da nova linha continua sendo +
+
+            novoBotao.className =
+                'btn btn-success btn-adicionar';
+
+            novoBotao.title =
+                'Adicionar item';
+
+            novoBotao.innerHTML =
+                '<i class="bi bi-plus-lg"></i>';
+
+
+            // Botão da linha anterior vira excluir
+
+            const botaoAtual =
+                linhaAtual.querySelector('button');
+
+            botaoAtual.className =
+                'btn btn-danger btn-remover';
+
+            botaoAtual.title =
+                'Remover item';
+
+            botaoAtual.innerHTML =
+                '<i class="bi bi-trash"></i>';
+
+
+            // Adiciona nova linha na tabela
+
+            tabelaItens.appendChild(novaLinha);
 
             reindexarLinhas();
 
-            atualizarTotal();
-
         }
 
+
+        // Quando mudar produto ou quantidade
+
+        tabelaItens.addEventListener('change', function(event) {
+
+            if (
+                event.target.classList.contains('item-select') ||
+                event.target.classList.contains('quantidade')
+            ) {
+
+                const linha =
+                    event.target.closest('.linha-item');
+
+                atualizarLinha(linha);
+
+            }
+
+        });
+
+
+        // Quando digitar a quantidade
+
+        tabelaItens.addEventListener('input', function(event) {
+
+            if (event.target.classList.contains('quantidade')) {
+
+                const linha =
+                    event.target.closest('.linha-item');
+
+                atualizarLinha(linha);
+
+            }
+
+        });
+
+
+        // Botões adicionar e remover
+
+        tabelaItens.addEventListener('click', function(event) {
+
+            const botaoAdicionar =
+                event.target.closest('.btn-adicionar');
+
+
+            if (botaoAdicionar) {
+
+                const linha =
+                    botaoAdicionar.closest('.linha-item');
+
+                criarNovaLinha(linha);
+
+                return;
+
+            }
+
+
+            const botaoRemover =
+                event.target.closest('.btn-remover');
+
+
+            if (botaoRemover) {
+
+                const linha =
+                    botaoRemover.closest('.linha-item');
+
+                linha.remove();
+
+                reindexarLinhas();
+
+                atualizarTotal();
+
+            }
+
+        });
+
     });
-
-});
-
 </script>
 
 @endsection

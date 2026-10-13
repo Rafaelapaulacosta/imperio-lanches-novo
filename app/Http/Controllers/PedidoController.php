@@ -119,7 +119,20 @@ class PedidoController extends Controller
      */
     public function edit(Pedido $pedido)
     {
-        //
+        $pedido->load('itens');
+        $lanches = Lanche::orderBy('nome')->get();
+        $refrigerantes = Refrigerante::orderBy('nome')->get();
+        $itensSelecionados = $pedido->itens->map(fn ($item) => [
+            'item' => $item->item_tipo . '-' . $item->item_id,
+            'quantidade' => $item->quantidade,
+        ])->values();
+
+        return view('pedidos.edit', compact(
+            'pedido',
+            'lanches',
+            'refrigerantes',
+            'itensSelecionados'
+        ));
     }
 
     /**
@@ -127,7 +140,52 @@ class PedidoController extends Controller
      */
     public function update(Request $request, Pedido $pedido)
     {
-        //
+        $dados = $request->validate([
+            'cliente' => 'required|string|max:255',
+            'forma_pagamento' => 'required|in:PIX,Dinheiro,Cartão',
+            'observacao' => 'nullable|string',
+            'itens' => 'required|array|min:1',
+            'itens.*.item' => ['required', 'string', 'regex:/^(lanche|refrigerante)-[1-9][0-9]*$/'],
+            'itens.*.quantidade' => 'required|integer|min:1',
+        ]);
+
+        DB::transaction(function () use ($dados, $pedido) {
+            $valorTotal = 0;
+            $itensParaSalvar = [];
+
+            foreach ($dados['itens'] as $item) {
+                [$tipo, $id] = explode('-', $item['item'], 2);
+                $produto = $tipo === 'lanche'
+                    ? Lanche::findOrFail($id)
+                    : Refrigerante::findOrFail($id);
+                $quantidade = (int) $item['quantidade'];
+                $subtotal = $produto->preco * $quantidade;
+                $valorTotal += $subtotal;
+
+                $itensParaSalvar[] = [
+                    'item_tipo' => $tipo,
+                    'item_id' => $produto->id,
+                    'item_nome' => $produto->nome,
+                    'preco_unitario' => $produto->preco,
+                    'quantidade' => $quantidade,
+                    'subtotal' => $subtotal,
+                ];
+            }
+
+            $pedido->update([
+                'cliente' => $dados['cliente'],
+                'forma_pagamento' => $dados['forma_pagamento'],
+                'observacao' => $dados['observacao'] ?? null,
+                'valor_total' => $valorTotal,
+            ]);
+
+            $pedido->itens()->delete();
+            $pedido->itens()->createMany($itensParaSalvar);
+        });
+
+        return redirect()
+            ->route('pedidos.index')
+            ->with('success', 'Pedido atualizado com sucesso!');
     }
 
     /**
