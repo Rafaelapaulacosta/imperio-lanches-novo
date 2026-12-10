@@ -7,7 +7,9 @@ use App\Models\PedidoItem;
 use App\Models\Lanche;
 use App\Models\Refrigerante;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use App\Models\Bairro;
 
 
 
@@ -19,22 +21,45 @@ class PedidoController extends Controller
     public function index()
     {
         $pedidos = Pedido::with('itens')
-        ->where('status', 'Pendente')
-        ->orderBy('created_at', 'asc')
-        ->get();
-
-    return view('pedidos.index', compact('pedidos'));
-    }
-
-        public function prontos()
-    {
-        $pedidos = Pedido::with('itens')
-            ->where('status', 'Pronto')
+            ->whereIn('status', ['Pendente', 'Pronto'])
             ->orderBy('created_at', 'asc')
             ->get();
 
-        return view('pedidos.prontos', compact('pedidos'));
+        return view('pedidos.index', compact('pedidos'));
     }
+
+    public function prontos()
+    {
+        return redirect()->route('pedidos.index');
+    }
+
+    public function updateStatus(Request $request, Pedido $pedido)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|in:Pendente,Pronto',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $dados = $validator->validated();
+
+        if (! $pedido->update(['status' => $dados['status']])) {
+            return response()->json([
+                'message' => 'Não foi possível salvar o status do pedido.',
+            ], 500);
+        }
+
+        return response()->json([
+            'id' => $pedido->id,
+            'status' => $pedido->status,
+        ]);
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -42,8 +67,9 @@ class PedidoController extends Controller
     {
         $lanches = Lanche::orderBy('nome')->get();
         $refrigerantes = Refrigerante::orderBy('nome')->get();
+        $bairros = Bairro::orderBy('nome')->get();
 
-         return view('pedidos.create', compact('lanches', 'refrigerantes'));
+         return view('pedidos.create', compact('lanches', 'refrigerantes', 'bairros'));
     }
 
     /**
@@ -56,14 +82,19 @@ class PedidoController extends Controller
         'cliente' => 'required|string|max:255',
         'forma_pagamento' => 'required|in:PIX,Dinheiro,Cartão',
         'observacao' => 'nullable|string',
+        'bairro_id' => 'required|exists:bairros,id',
         'itens' => 'required|array|min:1',
-        'itens.*.item' => 'required|string',
+        'itens.*.item' => ['required', 'string', 'regex:/^(lanche|refrigerante)-[1-9][0-9]*$/'],
         'itens.*.quantidade' => 'required|integer|min:1',
+        
     ]);
 
     DB::transaction(function () use ($request) {
 
-        $valorTotal = 0;
+      
+        $bairro = Bairro::findOrFail($request->bairro_id);
+        $valorFrete = $bairro->valor_frete;
+        $valorTotal = $valorFrete;
         $itensParaSalvar = [];
 
         foreach ($request->itens as $item) {
@@ -94,6 +125,8 @@ class PedidoController extends Controller
             'cliente' => $request->cliente,
             'forma_pagamento' => $request->forma_pagamento,
             'observacao' => $request->observacao,
+            'bairro_id' => $bairro->id,
+            'valor_frete' => $valorFrete,
             'valor_total' => $valorTotal,
         ]);
 

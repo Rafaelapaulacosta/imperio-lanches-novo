@@ -14,11 +14,11 @@
     <style>
         :root {
             --sidebar-width: 260px;
-            --sidebar-bg: #1a1f2e;
-            --sidebar-hover: #2a3145;
-            --sidebar-active: #f97316;
-            --sidebar-text: #a8b2c8;
-            --sidebar-text-active: #ffffff;
+            --sidebar-bg: #ffffff;
+            --sidebar-hover: #FC8A0C; 
+            --sidebar-active: #eff6ff;
+            --sidebar-text: #64748b;
+            --sidebar-text-active: #1d4ed8;
             --topbar-height: 60px;
             --accent: #f97316;
             --accent-dark: #ea6c05;
@@ -27,7 +27,7 @@
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Roboto', sans-serif;
             background: #f1f5f9;
             margin: 0;
         }
@@ -54,12 +54,11 @@
             border-bottom: 1px solid rgba(255,255,255,.06);
             text-decoration: none;
         }
-        .sidebar-brand .brand-icon {
-            width: 38px; height: 38px;
-            background: var(--accent);
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
+        .sidebar-brand .brand-icon img {
+            width: 150px;
+            height: 50px;
+            object-fit: contain;
+            display: block;
         }
         .sidebar-brand .brand-name {
             font-size: 1.1rem;
@@ -349,11 +348,11 @@
 <nav id="sidebar">
 
     <a href="{{ route('dashboard') }}" class="sidebar-brand">
-        <div class="brand-icon">🍔</div>
-        <div>
-            <div class="brand-name">LancheSys</div>
-            <div class="brand-sub">Gestão de Lanches</div>
-        </div>
+    <img 
+        src="{{ asset('imagens/logo-white.svg') }}" 
+        alt="Logo do estabelecimento"
+        style="width: 150px; height: 60px; object-fit: contain;"
+    >
     </a>
 
     <ul class="nav flex-column mt-2 mb-auto" style="list-style:none; padding:0;">

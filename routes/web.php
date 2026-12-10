@@ -27,5 +27,7 @@ Route::resource('refrigerantes', RefrigeranteController::class)->parameters([
 Route::get('/pedidos-prontos', [PedidoController::class, 'prontos'])
     ->name('pedidos.prontos');
 
+Route::patch('/pedidos/{pedido}/status', [PedidoController::class, 'updateStatus'])
+    ->name('pedidos.status');
 
 Route::resource('pedidos', PedidoController::class);

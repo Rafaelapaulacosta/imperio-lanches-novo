@@ -16,6 +16,8 @@ class Pedido extends Model
         'status',
         'valor_total',
         'observacao',
+        'bairro_id',
+        'valor_frete',
     ];
 
     public function itens()
